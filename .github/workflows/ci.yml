@@ -35,3 +35,30 @@ jobs:
 
       - name: Update it with real winget
         run: cargo test --locked -- --ignored --nocapture
+
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build portable executable
+        run: npx tauri build --no-bundle
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: winget-portable
+          path: src-tauri/target/release/winget-portable.exe
+          if-no-files-found: error
