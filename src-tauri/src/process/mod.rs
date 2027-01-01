@@ -4,13 +4,43 @@ mod simulated;
 mod windows;
 
 #[cfg(not(windows))]
-pub use simulated::run;
+use simulated as platform;
+use std::{io, thread, time::Duration};
 #[cfg(windows)]
-pub use windows::run;
+use windows as platform;
+
+use crate::outcome::INTERNAL_ERROR;
+
+const LAUNCH_ATTEMPTS: u32 = 4;
+const LAUNCH_RETRY_DELAY: Duration = Duration::from_millis(150);
 
 pub struct Output {
     pub code: u32,
     pub text: String,
+}
+
+impl Output {
+    fn crashed_on_launch(&self) -> bool {
+        self.code == INTERNAL_ERROR && self.text.trim().is_empty()
+    }
+}
+
+pub fn run(arguments: &[&str], on_line: impl FnMut(&str)) -> io::Result<Output> {
+    retry_launch(on_line, |on_line| platform::run(arguments, on_line))
+}
+
+fn retry_launch<L: FnMut(&str)>(
+    mut on_line: L,
+    mut launch: impl FnMut(&mut L) -> io::Result<Output>,
+) -> io::Result<Output> {
+    for attempt in 1..LAUNCH_ATTEMPTS {
+        let output = launch(&mut on_line)?;
+        if !output.crashed_on_launch() {
+            return Ok(output);
+        }
+        thread::sleep(LAUNCH_RETRY_DELAY * attempt);
+    }
+    launch(&mut on_line)
 }
 
 #[cfg(any(windows, test))]
@@ -28,7 +58,70 @@ fn is_progress(segment: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::clean_line;
+    use super::*;
+
+    fn output(code: u32, text: &str) -> io::Result<Output> {
+        Ok(Output {
+            code,
+            text: text.to_owned(),
+        })
+    }
+
+    #[test]
+    fn crashed_launches_are_repeated() {
+        let mut launches = 0;
+        let result = retry_launch(
+            |_: &str| {},
+            |_| {
+                launches += 1;
+                output(if launches < 3 { INTERNAL_ERROR } else { 0 }, "")
+            },
+        );
+        assert_eq!(result.unwrap().code, 0);
+        assert_eq!(launches, 3);
+    }
+
+    #[test]
+    fn crashes_after_work_has_started_are_not_repeated() {
+        let mut launches = 0;
+        let result = retry_launch(
+            |_: &str| {},
+            |_| {
+                launches += 1;
+                output(INTERNAL_ERROR, "Starting package install...")
+            },
+        );
+        assert_eq!(result.unwrap().code, INTERNAL_ERROR);
+        assert_eq!(launches, 1);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "needs winget"]
+    fn simultaneous_launches_succeed() {
+        const ARGUMENTS: [&str; 3] = ["pin", "list", "--disable-interactivity"];
+        const ROUNDS: usize = 8;
+        const LAUNCHES: usize = 8;
+
+        let crashes = |launch: fn() -> io::Result<Output>| -> usize {
+            (0..ROUNDS)
+                .map(|_| {
+                    let launches: Vec<_> = (0..LAUNCHES).map(|_| thread::spawn(launch)).collect();
+                    launches
+                        .into_iter()
+                        .map(|launch| launch.join().unwrap().unwrap())
+                        .filter(|output| output.code == INTERNAL_ERROR)
+                        .count()
+                })
+                .sum()
+        };
+
+        println!(
+            "crashes without retry: {}",
+            crashes(|| platform::run(&ARGUMENTS, |_| {}))
+        );
+        assert_eq!(crashes(|| run(&ARGUMENTS, |_| {})), 0);
+    }
 
     #[test]
     fn drops_spinners_and_progress_bars() {

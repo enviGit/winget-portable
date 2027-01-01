@@ -1,55 +1,110 @@
 import { currentLanguage, onLanguageChange, setLanguage, t } from "./i18n.js";
 import { readFlag } from "./store.js";
 import { confirmAction, setUpOverlay, showToast } from "./ui.js";
-import { rescan } from "./updates.js";
-import { byId, delay, isNewerVersion } from "./utils.js";
+import { isBusy, rescan } from "./updates.js";
+import { byId, delay } from "./utils.js";
 
-const { getVersion } = window.__TAURI__.app;
-const { invoke } = window.__TAURI__.core;
+const { Channel, invoke } = window.__TAURI__.core;
 const { getCurrentWindow } = window.__TAURI__.window;
 
-const LATEST_RELEASE_URL =
-  "https://api.github.com/repos/enviGit/winget-portable/releases/latest";
 const DEFAULT_ACCENT = "#4f87f8";
 const THEME_TRANSITION = 450;
 
 const root = document.documentElement;
 const checkUpdateBtn = byId("checkUpdateBtn");
 const appUpdateStatus = byId("appUpdateStatus");
-let releaseUrl = null;
-let updateStatusKey = null;
+const appUpdate = { state: "idle", version: null, pageUrl: null, percent: 0 };
 
-function setUpdateStatus(key) {
-  updateStatusKey = key;
-  appUpdateStatus.textContent = key ? t(key) : "";
+const UPDATE_STATES = {
+  idle: { button: "checkAppUpdate" },
+  checking: { button: "checkAppUpdate", status: "checking", locked: true },
+  current: { button: "checkAppUpdate", status: "upToDate" },
+  checkFailed: { button: "checkAppUpdate", status: "updateCheckFailed" },
+  available: {
+    button: "installAppUpdate",
+    status: "updateAvailable",
+    highlighted: true,
+  },
+  downloading: {
+    button: "installAppUpdate",
+    status: "downloadingUpdate",
+    highlighted: true,
+    locked: true,
+  },
+  installed: {
+    button: "restartBtn",
+    status: "updateInstalled",
+    highlighted: true,
+  },
+  installFailed: {
+    button: "downloadUpdate",
+    status: "updateInstallFailed",
+    highlighted: true,
+  },
+};
+
+function renderAppUpdate() {
+  const { button, status, highlighted, locked } = UPDATE_STATES[appUpdate.state];
+  checkUpdateBtn.textContent = t(button);
+  checkUpdateBtn.disabled = Boolean(locked);
+  checkUpdateBtn.classList.toggle("outline-btn", !highlighted);
+  appUpdateStatus.textContent = status ? t(status, appUpdate) : "";
+  byId("openSettingsBtn").classList.toggle("has-update", Boolean(highlighted));
 }
 
-async function checkAppUpdates(silent) {
-  if (!silent) setUpdateStatus("checking");
-  checkUpdateBtn.disabled = true;
+function setAppUpdate(changes) {
+  Object.assign(appUpdate, changes);
+  renderAppUpdate();
+}
 
+async function checkAppUpdate() {
+  setAppUpdate({ state: "checking" });
   try {
-    const response = await fetch(LATEST_RELEASE_URL);
-    if (!response.ok) throw new Error(`GitHub API ${response.status}`);
-    const release = await response.json();
-
-    if (isNewerVersion(release.tag_name.replace(/^v/, ""), await getVersion())) {
-      releaseUrl = release.html_url;
-      setUpdateStatus("updateAvailable");
-      checkUpdateBtn.dataset.i18n = "downloadUpdate";
-      checkUpdateBtn.textContent = t("downloadUpdate");
-      checkUpdateBtn.classList.remove("outline-btn");
-      byId("openSettingsBtn").classList.add("has-update");
-    } else if (!silent) {
-      setUpdateStatus("upToDate");
-    }
+    const update = await invoke("check_app_update");
+    setAppUpdate(update ? { state: "available", ...update } : { state: "current" });
   } catch (error) {
-    console.error(error);
-    if (!silent) setUpdateStatus("updateCheckFailed");
-  } finally {
-    checkUpdateBtn.disabled = false;
+    console.warn(error);
+    setAppUpdate({ state: "checkFailed" });
   }
 }
+
+async function installAppUpdate() {
+  setAppUpdate({ state: "downloading", percent: 0 });
+  const progress = new Channel();
+  progress.onmessage = (percent) => {
+    if (appUpdate.state === "downloading") setAppUpdate({ percent });
+  };
+  try {
+    await invoke("install_app_update", { progress });
+    setAppUpdate({ state: "installed" });
+    showToast(t("updateInstalled", appUpdate));
+  } catch (error) {
+    console.warn(error);
+    setAppUpdate({ state: "installFailed" });
+  }
+}
+
+async function updateAutomatically() {
+  await checkAppUpdate();
+  if (appUpdate.state === "available") await installAppUpdate();
+  else setAppUpdate({ state: "idle" });
+}
+
+async function restartApp() {
+  if (isBusy()) return showToast(t("waitForUpdates"));
+  try {
+    await invoke("restart_app");
+  } catch (error) {
+    console.warn(error);
+    showToast(t("restartFailed"));
+  }
+}
+
+const UPDATE_ACTIONS = {
+  available: installAppUpdate,
+  installed: restartApp,
+  installFailed: () => invoke("open_project_page", { url: appUpdate.pageUrl }),
+};
 
 function bindFlag(id, key, fallback, onChange) {
   const input = byId(id);
@@ -86,7 +141,7 @@ function setUpLanguage() {
   });
   onLanguageChange(() => {
     showCurrent();
-    setUpdateStatus(updateStatusKey);
+    renderAppUpdate();
   });
 }
 
@@ -145,6 +200,7 @@ async function setUpElevation() {
       message: t("restartAsAdminMessage"),
       accept: t("restartBtn"),
     });
+    if (accepted && isBusy()) return showToast(t("waitForUpdates"));
     if (accepted && !(await invoke("relaunch_elevated")))
       showToast(t("restartAsAdminFailed"));
   });
@@ -171,10 +227,9 @@ export function setUpSettings() {
   bindFlag("includeUnknown", "winget_includeUnknown", true, rescan);
   bindFlag("includePinned", "winget_includePinned", false, rescan);
 
+  renderAppUpdate();
   checkUpdateBtn.addEventListener("click", () =>
-    releaseUrl
-      ? invoke("open_project_page", { url: releaseUrl })
-      : checkAppUpdates(false),
+    (UPDATE_ACTIONS[appUpdate.state] ?? checkAppUpdate)(),
   );
-  if (bindFlag("startupCheck", "startupCheck", true)) checkAppUpdates(true);
+  if (bindFlag("startupCheck", "startupCheck", true)) updateAutomatically();
 }

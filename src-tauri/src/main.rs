@@ -7,10 +7,12 @@ mod elevation;
 mod outcome;
 mod process;
 mod table;
+mod updater;
 mod winget;
 
 use outcome::{Failure, Reason};
 use tauri::{async_runtime::spawn_blocking, ipc::Channel, AppHandle};
+use updater::AvailableUpdate;
 use winget::{Package, Pin, Progress, Target};
 
 const PROJECT_URL: &str = "https://github.com/enviGit/winget-portable/";
@@ -78,6 +80,33 @@ fn relaunch_elevated(app: AppHandle) -> bool {
 }
 
 #[tauri::command]
+async fn check_app_update() -> Result<Option<AvailableUpdate>, String> {
+    spawn_blocking(updater::check)
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn install_app_update(progress: Channel<u64>) -> Result<(), String> {
+    spawn_blocking(move || {
+        updater::install(|percent| {
+            let _ = progress.send(percent);
+        })
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn restart_app(app: AppHandle) -> Result<(), String> {
+    updater::restart().map_err(|error| error.to_string())?;
+    app.exit(0);
+    Ok(())
+}
+
+#[tauri::command]
 fn open_project_page(url: String) {
     if url.starts_with(PROJECT_URL) {
         let _ = tauri_plugin_opener::open_url(url, None::<&str>);
@@ -86,6 +115,7 @@ fn open_project_page(url: String) {
 
 fn main() {
     elevation::wait_for_predecessor();
+    updater::remove_replaced_executable();
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -96,6 +126,9 @@ fn main() {
             set_pin,
             is_elevated,
             relaunch_elevated,
+            check_app_update,
+            install_app_update,
+            restart_app,
             open_project_page
         ])
         .run(tauri::generate_context!())

@@ -13,6 +13,7 @@ A portable Windows app that finds updates for your installed software and instal
 - **Result check.** After updating, the app scans again and marks updates that winget does not confirm.
 - **Reinstall.** Replaces an app that winget cannot update in place, after you confirm.
 - **Pin or ignore apps** that you do not want to update.
+- **Updates itself.** Downloads a newer release at launch, verifies its SHA-256 digest and uses it from the next start. Can be turned off in the settings. Beta versions are only offered to beta users.
 - **Six languages** (English, Polish, Spanish, German, French, Italian), light and dark themes, and a custom accent color.
 
 ## Download

@@ -1,5 +1,6 @@
 use serde::Serialize;
 
+pub const INTERNAL_ERROR: u32 = 0x8A15_0001;
 pub const NO_PACKAGE_FOUND: u32 = 0x8A15_0014;
 pub const UPDATE_NOT_APPLICABLE: u32 = 0x8A15_002B;
 
@@ -24,12 +25,14 @@ pub enum Reason {
     SourceUnavailable,
     InstallerFailed,
     WingetMissing,
+    WingetCrashed,
     Unknown,
 }
 
 impl Reason {
     pub fn from_code(code: u32) -> Self {
         match code {
+            INTERNAL_ERROR => Self::WingetCrashed,
             0x8A15_0056 | 0x8A15_007D => Self::StandardUserRequired,
             0x8A15_0019 => Self::AdminRequired,
             0x8A15_008E | 0x8A15_0114 => Self::IncompatibleInstaller,

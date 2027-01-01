@@ -33,8 +33,8 @@ jobs:
       - name: Install an outdated package
         run: winget install --id jqlang.jq --exact --version 1.7.1 --source winget --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
 
-      - name: Update it with real winget
-        run: cargo test --locked -- --ignored --nocapture
+      - name: Integration tests with real winget and a real release
+        run: cargo test --locked -- --ignored --nocapture --test-threads=1
 
   build:
     runs-on: windows-latest

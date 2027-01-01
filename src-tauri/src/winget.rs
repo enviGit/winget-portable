@@ -73,19 +73,14 @@ pub fn scan(include_unknown: bool, include_pinned: bool) -> Result<Vec<Package>,
         arguments.push("--include-pinned");
     }
 
-    let (output, pins) = thread::scope(|scope| {
-        let pins = scope.spawn(|| list_pins().unwrap_or_default());
-        (execute(&arguments), pins.join().unwrap_or_default())
-    });
-    let mut output = output?;
+    let mut output = execute(&arguments)?;
 
     if Reason::from_code(output.code).is_fixed_by_source_refresh() {
         refresh_sources()?;
         output = execute(&arguments)?;
     }
 
-    let pinned: HashSet<String> = pins.into_iter().map(|pin| pin.id).collect();
-    let mut packages = parse_packages(&output.text, &pinned);
+    let mut packages = parse_packages(&output.text);
 
     if packages.is_empty() && !matches!(output.code, 0 | NO_PACKAGE_FOUND | UPDATE_NOT_APPLICABLE) {
         return Err(Failure::from_code(output.code));
@@ -95,6 +90,13 @@ pub fn scan(include_unknown: bool, include_pinned: bool) -> Result<Vec<Package>,
         .any(|package| package.id.ends_with(ELLIPSIS))
     {
         restore_truncated_ids(&mut packages, &installed_package_ids());
+    }
+    if !packages.is_empty() {
+        let pinned: HashSet<String> = list_pins()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|pin| pin.id)
+            .collect();
         for package in &mut packages {
             package.pinned = pinned.contains(&package.id);
         }
@@ -103,7 +105,7 @@ pub fn scan(include_unknown: bool, include_pinned: bool) -> Result<Vec<Package>,
     Ok(packages)
 }
 
-fn parse_packages(text: &str, pinned: &HashSet<String>) -> Vec<Package> {
+fn parse_packages(text: &str) -> Vec<Package> {
     let mut seen = HashSet::new();
 
     table::parse(text)
@@ -116,8 +118,8 @@ fn parse_packages(text: &str, pinned: &HashSet<String>) -> Vec<Package> {
             let available = columns.next().filter(|version| !version.is_empty())?;
             let source = columns.next().filter(|source| !source.is_empty());
 
-            seen.insert(id.clone()).then(|| Package {
-                pinned: pinned.contains(&id),
+            seen.insert(id.clone()).then_some(Package {
+                pinned: false,
                 id,
                 name,
                 installed,
@@ -387,7 +389,7 @@ mod tests {
     fn repeated_entries_are_listed_once() {
         let text = "Name Id  Version Available\n--------------------------\n\
                     App  A.A 1       2\nApp  A.A 1       2\n";
-        assert_eq!(parse_packages(text, &HashSet::new()).len(), 1);
+        assert_eq!(parse_packages(text).len(), 1);
     }
 
     #[cfg(windows)]

@@ -1,6 +1,9 @@
 #[cfg(windows)]
 mod platform {
-    use std::{ffi::OsStr, iter::once, os::windows::ffi::OsStrExt, ptr::null, time::Duration};
+    use std::{
+        ffi::OsStr, io, iter::once, os::windows::ffi::OsStrExt, path::Path, process::Command,
+        ptr::null, time::Duration,
+    };
     use windows_sys::Win32::{
         Foundation::CloseHandle,
         System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE},
@@ -23,13 +26,24 @@ mod platform {
         unsafe { IsUserAnAdmin() != 0 }
     }
 
+    fn predecessor_argument() -> String {
+        format!("{PREDECESSOR_ARGUMENT}{}", std::process::id())
+    }
+
+    pub fn relaunch(executable: &Path) -> io::Result<()> {
+        Command::new(executable)
+            .arg(predecessor_argument())
+            .spawn()
+            .map(drop)
+    }
+
     pub fn relaunch_elevated() -> bool {
         let Ok(executable) = std::env::current_exe() else {
             return false;
         };
         let verb = wide("runas");
         let executable = wide(executable);
-        let arguments = wide(format!("{PREDECESSOR_ARGUMENT}{}", std::process::id()));
+        let arguments = wide(predecessor_argument());
 
         let instance = unsafe {
             ShellExecuteW(
@@ -66,8 +80,14 @@ mod platform {
 
 #[cfg(not(windows))]
 mod platform {
+    use std::{io, path::Path};
+
     pub fn is_elevated() -> bool {
         false
+    }
+
+    pub fn relaunch(_executable: &Path) -> io::Result<()> {
+        Err(io::ErrorKind::Unsupported.into())
     }
 
     pub fn relaunch_elevated() -> bool {
@@ -77,4 +97,4 @@ mod platform {
     pub fn wait_for_predecessor() {}
 }
 
-pub use platform::{is_elevated, relaunch_elevated, wait_for_predecessor};
+pub use platform::{is_elevated, relaunch, relaunch_elevated, wait_for_predecessor};
