@@ -5,142 +5,103 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Winget Portable</title>
         <link rel="stylesheet" href="styles.css" />
+        <script type="module" src="main.js"></script>
     </head>
     <body>
-        <button
-            id="openSettingsBtn"
-            class="icon-btn"
-            style="right: 25px"
-            data-i18n-title="settingsTitle"
-            title="Settings"
-        >
-            <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            >
-                <circle cx="12" cy="12" r="3"></circle>
+        <svg class="sprite" aria-hidden="true">
+            <symbol id="icon-settings" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
                 <path
                     d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
-                ></path>
-            </svg>
-        </button>
-
-        <button
-            id="openDashboardBtn"
-            class="icon-btn"
-            style="right: 70px"
-            data-i18n-title="dashboardTitle"
-            title="User Dashboard"
-        >
-            <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            >
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="3" y1="9" x2="21" y2="9"></line>
-                <line x1="9" y1="21" x2="9" y2="9"></line>
-            </svg>
-        </button>
-
-        <button
-            id="themeToggleBtn"
-            class="icon-btn"
-            style="right: 115px"
-            data-i18n-title="themeTitle"
-            title="Toggle Theme"
-        >
-            <svg
-                class="theme-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            >
-                <g class="sun-icon">
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <line x1="12" y1="1" x2="12" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="23"></line>
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                    <line x1="1" y1="12" x2="3" y2="12"></line>
-                    <line x1="21" y1="12" x2="23" y2="12"></line>
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                </g>
-                <g class="moon-icon">
-                    <path
-                        d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-                    ></path>
-                </g>
-            </svg>
-        </button>
+                />
+            </symbol>
+            <symbol id="icon-dashboard" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 9h18M9 21V9" />
+            </symbol>
+            <symbol id="icon-sun" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="5" />
+                <path
+                    d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+                />
+            </symbol>
+            <symbol id="icon-moon" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </symbol>
+            <symbol id="icon-shield" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </symbol>
+            <symbol id="icon-search" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+            </symbol>
+            <symbol id="icon-info" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+            </symbol>
+            <symbol id="icon-pin" viewBox="0 0 24 24">
+                <path
+                    d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a2 2 0 0 0 0-4H9a2 2 0 0 0 0 4z"
+                />
+            </symbol>
+            <symbol id="icon-ban" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M4.93 4.93l14.14 14.14" />
+            </symbol>
+            <symbol id="icon-refresh" viewBox="0 0 24 24">
+                <path
+                    d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"
+                />
+            </symbol>
+        </svg>
 
         <div class="container">
-            <h1 class="unselectable" data-i18n="title">Update Apps</h1>
-            <p class="unselectable" data-i18n="description">
-                This tool will fetch and install the latest versions of your
-                installed software.
-            </p>
+            <header class="app-header">
+                <div class="app-heading">
+                    <h1 data-i18n="title"></h1>
+                    <p data-i18n="description"></p>
+                </div>
+                <nav class="app-toolbar">
+                    <button id="adminBtn" class="icon-btn" data-i18n-title="restartAsAdmin">
+                        <svg class="icon"><use href="#icon-shield" /></svg>
+                    </button>
+                    <button id="themeToggleBtn" class="icon-btn" data-i18n-title="themeTitle">
+                        <svg class="icon sun-icon"><use href="#icon-sun" /></svg>
+                        <svg class="icon moon-icon"><use href="#icon-moon" /></svg>
+                    </button>
+                    <button id="openDashboardBtn" class="icon-btn" data-i18n-title="dashboardTitle">
+                        <svg class="icon"><use href="#icon-dashboard" /></svg>
+                    </button>
+                    <button id="openSettingsBtn" class="icon-btn" data-i18n-title="settingsTitle">
+                        <svg class="icon"><use href="#icon-settings" /></svg>
+                    </button>
+                </nav>
+            </header>
 
             <div class="actions">
-                <button id="scanBtn" data-i18n="scanBtn">
-                    Scan for updates
-                </button>
-
-                <button
-                    id="updateSelectedBtn"
-                    class="hidden"
-                    data-i18n="updateSelectedBtn"
-                    disabled
-                >
-                    Update Selected
-                </button>
-
-                <div id="searchWrapper" class="search-wrapper hidden">
-                    <svg
-                        class="search-icon"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input
-                        type="text"
-                        id="searchInput"
-                        data-i18n-placeholder="searchPlaceholder"
-                        placeholder="Search apps..."
-                    />
+                <button id="scanBtn" data-i18n="scanBtn"></button>
+                <button id="updateSelectedBtn" hidden></button>
+                <button id="stopBtn" class="secondary-btn" data-i18n="stopBtn" hidden></button>
+                <div id="searchWrapper" class="search-wrapper" hidden>
+                    <svg class="icon search-icon"><use href="#icon-search" /></svg>
+                    <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" />
                 </div>
             </div>
 
-            <div id="tableContainer" class="table-wrapper hidden">
-                <table id="appsTable">
+            <div id="tableContainer" class="table-wrapper apps-wrapper hidden">
+                <table class="apps-table">
                     <thead>
                         <tr>
-                            <th>
+                            <th class="check-col">
                                 <input type="checkbox" id="selectAll" checked />
                             </th>
                             <th id="nameHeader" class="sortable">
-                                <span data-i18n="colName">Name</span>
+                                <span data-i18n="colName"></span>
                                 <span class="sort-icon">▲</span>
                             </th>
-                            <th data-i18n="colCurrent">Current</th>
-                            <th data-i18n="colNew">New</th>
+                            <th class="version-col" data-i18n="colCurrent"></th>
+                            <th class="version-col" data-i18n="colNew"></th>
+                            <th class="status-col" data-i18n="colStatus"></th>
                             <th class="action-col"></th>
                         </tr>
                     </thead>
@@ -148,45 +109,56 @@
                 </table>
             </div>
 
-            <div id="loadingBarContainer" class="hidden">
-                <div class="loading-bar"></div>
-            </div>
+            <div id="loadingBar" class="loading-track"><div class="loading-bar"></div></div>
 
             <div id="consoleContainer" class="console-wrapper">
                 <div class="mac-header">
-                    <div
-                        id="macClose"
-                        class="mac-btn mac-close"
-                        title="Clear console"
-                    >
-                        ✕
-                    </div>
-                    <div id="macMin" class="mac-btn mac-min" title="Minimize">
-                        −
-                    </div>
-                    <div id="macMax" class="mac-btn mac-max" title="Maximize">
-                        ＋
-                    </div>
+                    <button id="macClose" class="mac-btn mac-close" data-i18n-title="consoleClear">✕</button>
+                    <button id="macMin" class="mac-btn mac-min" data-i18n-title="consoleMinimize">−</button>
+                    <button id="macMax" class="mac-btn mac-max" data-i18n-title="consoleMaximize">＋</button>
                 </div>
-                <pre id="output" data-state="idle"></pre>
+                <pre id="output"></pre>
             </div>
+            <div id="consoleSpacer" class="console-spacer"></div>
         </div>
+
+        <template id="appRowTemplate">
+            <tr>
+                <td class="check-col"><input type="checkbox" class="app-check" checked /></td>
+                <td class="name-cell">
+                    <div class="app-name">
+                        <span class="app-title"></span>
+                        <svg class="icon pin-icon"><use href="#icon-pin" /></svg>
+                    </div>
+                    <div class="app-id"></div>
+                    <div class="app-failure"></div>
+                </td>
+                <td class="version-col version-old"></td>
+                <td class="version-col version-new"></td>
+                <td class="status-col">
+                    <span class="status-badge"></span>
+                    <button class="reinstall-btn secondary-btn" data-i18n="reinstallBtn"></button>
+                </td>
+                <td class="action-col"><button class="action-btn menu-btn">⋮</button></td>
+            </tr>
+        </template>
+
+        <template id="listRowTemplate">
+            <tr>
+                <td class="list-name"></td>
+                <td class="action-col"><button class="action-btn remove">✕</button></td>
+            </tr>
+        </template>
 
         <div id="settingsOverlay" class="overlay hidden">
             <div class="settings-panel">
-                <h2 class="unselectable" data-i18n="settingsTitle">Settings</h2>
+                <h2 data-i18n="settingsTitle"></h2>
 
-                <div
-                    class="section-label unselectable"
-                    data-i18n="sectionGeneral"
-                >
-                    GENERAL
-                </div>
+                <div class="section-label" data-i18n="sectionGeneral"></div>
                 <div class="setting-item switch-item">
-                    <span data-i18n="lang">Language</span>
-
+                    <span data-i18n="lang"></span>
                     <div class="custom-select" id="langSelect">
-                        <div class="select-trigger" tabindex="0">English</div>
+                        <div class="select-trigger" tabindex="0"></div>
                         <ul class="select-options hidden">
                             <li data-value="en">English</li>
                             <li data-value="pl">Polski</li>
@@ -198,513 +170,160 @@
                     </div>
                 </div>
 
-                <div
-                    class="section-label unselectable"
-                    data-i18n="sectionScanning"
-                >
-                    SCANNING
-                </div>
+                <div class="section-label" data-i18n="sectionScanning"></div>
                 <div class="setting-item switch-item">
-                    <div style="display: flex; align-items: center">
-                        <span data-i18n="autoAccept"
-                            >Automatically accept all agreements</span
-                        >
-                        <span
-                            class="info-icon"
-                            data-i18n-title="tipAutoAccept"
-                            title="Accepts MS Store and package agreements automatically to prevent interactive prompts from freezing the process."
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                        </span>
+                    <div class="setting-label">
+                        <span data-i18n="autoAccept"></span>
+                        <span class="info-icon" data-i18n-title="tipAutoAccept"><svg class="icon"><use href="#icon-info" /></svg></span>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="autoAccept" checked />
                         <span class="slider"></span>
                     </label>
                 </div>
-
                 <div class="setting-item switch-item">
-                    <div style="display: flex; align-items: center">
-                        <span data-i18n="includeUnknown"
-                            >Include unknown versions</span
-                        >
-                        <span
-                            class="info-icon"
-                            data-i18n-title="tipUnknown"
-                            title="Attempts to update packages even if Winget cannot determine their current installed version."
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                        </span>
+                    <div class="setting-label">
+                        <span data-i18n="includeUnknown"></span>
+                        <span class="info-icon" data-i18n-title="tipUnknown"><svg class="icon"><use href="#icon-info" /></svg></span>
                     </div>
                     <label class="switch">
-                        <input
-                            type="checkbox"
-                            id="includeUnknownCheckbox"
-                            checked
-                        />
+                        <input type="checkbox" id="includeUnknown" checked />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item switch-item">
+                    <div class="setting-label">
+                        <span data-i18n="includePinned"></span>
+                        <span class="info-icon" data-i18n-title="tipPinned"><svg class="icon"><use href="#icon-info" /></svg></span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="includePinned" />
                         <span class="slider"></span>
                     </label>
                 </div>
 
+                <div class="section-label" data-i18n="sectionSystem"></div>
                 <div class="setting-item switch-item">
-                    <div style="display: flex; align-items: center">
-                        <span data-i18n="includePinned"
-                            >Include pinned packages</span
-                        >
-                        <span
-                            class="info-icon"
-                            data-i18n-title="tipPinned"
-                            title="Forces Winget to upgrade packages that you have previously pinned to a specific version."
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                        </span>
+                    <span data-i18n="accentColor"></span>
+                    <div class="accent-controls">
+                        <input type="color" id="accentColorPicker" />
+                        <button id="resetAccentBtn" class="action-btn" data-i18n-title="resetAccent">↺</button>
+                    </div>
+                </div>
+                <div class="setting-item switch-item">
+                    <div class="setting-label">
+                        <span data-i18n="reduceMotion"></span>
+                        <span class="info-icon" data-i18n-title="tipMotion"><svg class="icon"><use href="#icon-info" /></svg></span>
                     </div>
                     <label class="switch">
-                        <input type="checkbox" id="includePinnedCheckbox" />
+                        <input type="checkbox" id="reduceMotion" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item switch-item">
+                    <div class="setting-label">
+                        <span data-i18n="startupCheck"></span>
+                        <span class="info-icon" data-i18n-title="tipStartup"><svg class="icon"><use href="#icon-info" /></svg></span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="startupCheck" checked />
                         <span class="slider"></span>
                     </label>
                 </div>
 
-                <div
-                    class="section-label unselectable"
-                    data-i18n="sectionSystem"
-                >
-                    SYSTEM
-                </div>
-
-                <div class="setting-item switch-item">
-                    <span data-i18n="accentColor">Accent Color</span>
-                    <div style="display: flex; align-items: center; gap: 10px">
-                        <input
-                            type="color"
-                            id="accentColorPicker"
-                            value="#4f87f8"
-                            style="
-                                border: none;
-                                border-radius: 50%;
-                                padding: 0;
-                                width: 55px;
-                                height: 24px;
-                                cursor: pointer;
-                                background: transparent;
-                            "
-                        />
-                        <button
-                            id="resetAccentBtn"
-                            class="action-btn unselectable"
-                            title="Reset to default"
-                            style="padding: 2px 6px"
-                        >
-                            ↺
-                        </button>
-                    </div>
-                </div>
-
-                <div class="setting-item switch-item">
-                    <div style="display: flex; align-items: center">
-                        <span data-i18n="reduceMotion">Reduce Motion</span>
-                        <span
-                            class="info-icon"
-                            data-i18n-title="tipMotion"
-                            title="Disables all UI animations and background blurs to improve application performance."
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                        </span>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="reduceMotionCheck" />
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="setting-item">
-                    <div class="switch-item" style="margin-bottom: 15px">
-                        <div style="display: flex; align-items: center">
-                            <span data-i18n="startupCheck"
-                                >Check for app updates on startup</span
-                            >
-                            <span
-                                class="info-icon"
-                                data-i18n-title="tipStartup"
-                                title="Automatically pings GitHub on launch to check if a newer version of Winget Portable is available."
-                            >
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line
-                                        x1="12"
-                                        y1="16"
-                                        x2="12"
-                                        y2="12"
-                                    ></line>
-                                    <line
-                                        x1="12"
-                                        y1="8"
-                                        x2="12.01"
-                                        y2="8"
-                                    ></line>
-                                </svg>
-                            </span>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" id="startupCheck" checked />
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <button
-                        id="checkUpdateBtn"
-                        data-i18n="checkAppUpdate"
-                        style="width: 100%"
-                    >
-                        Check for app updates
-                    </button>
-                    <span id="appUpdateStatus" class="update-status"></span>
-                </div>
-
-                <button
-                    id="closeSettingsBtn"
-                    data-i18n="closeBtn"
-                    class="close-btn"
-                >
-                    Close
-                </button>
+                <button id="checkUpdateBtn" class="outline-btn" data-i18n="checkAppUpdate"></button>
+                <span id="appUpdateStatus" class="update-status"></span>
+                <button class="close-btn" data-close data-i18n="closeBtn"></button>
             </div>
         </div>
 
-        <div id="contextMenu" class="context-menu hidden">
-            <button
-                id="toggleKeepPreviousBtn"
-                style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                "
-            >
-                <span style="display: flex; align-items: center; gap: 6px">
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        style="width: 14px; height: 14px"
-                    >
-                        <path d="M21 2v6h-6"></path>
-                        <path
-                            d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
-                        ></path>
-                        <path d="M3 3v5h5"></path>
-                    </svg>
-                    <span data-i18n="keepPrevious">Keep previous version</span>
-                    <span
-                        id="keepPreviousCheck"
-                        style="
-                            opacity: 0;
-                            margin-left: 4px;
-                            color: var(--accent-color);
-                            font-weight: bold;
-                        "
-                        >✓</span
-                    >
-                </span>
-                <span
-                    class="info-icon"
-                    data-i18n-title="tipKeepPrevious"
-                    title="Forces Winget to keep the older version installed alongside the new one. Useful for Python or dev tools."
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                    </svg>
-                </span>
-            </button>
-            <button
-                id="addToBlacklistBtn"
-                style="
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                "
-            >
-                <span style="display: flex; align-items: center; gap: 6px">
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        style="width: 14px; height: 14px"
-                    >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    </svg>
-                    <span data-i18n="ignoreApp">Ignore this app</span>
-                </span>
-                <span
-                    class="info-icon"
-                    data-i18n-title="tipIgnore"
-                    title="Hides this app from future scans. You can manage ignored apps in the Dashboard."
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                    </svg>
-                </span>
-            </button>
-        </div>
-
         <div id="dashboardOverlay" class="overlay hidden">
-            <div
-                class="settings-panel dashboard-panel"
-                style="
-                    max-width: 550px;
-                    padding: 25px;
-                    height: 520px;
-                    display: flex;
-                    flex-direction: column;
-                "
-            >
+            <div class="settings-panel dashboard-panel">
                 <div class="tabs-header">
-                    <button
-                        class="tab-btn active unselectable"
-                        data-target="tab-stats"
-                        data-i18n="tabStats"
-                    >
-                        Your Impact
-                    </button>
-                    <button
-                        class="tab-btn unselectable"
-                        data-target="tab-blacklist"
-                        data-i18n="tabIgnored"
-                    >
-                        Ignored Apps
-                    </button>
-                    <button
-                        class="tab-btn unselectable"
-                        data-target="tab-pinned"
-                        data-i18n="tabPinned"
-                    >
-                        Pinned Apps
-                    </button>
+                    <button class="tab-btn active" data-target="tab-stats" data-i18n="tabStats"></button>
+                    <button class="tab-btn" data-target="tab-blacklist" data-i18n="tabIgnored"></button>
+                    <button class="tab-btn" data-target="tab-pinned" data-i18n="tabPinned"></button>
                 </div>
 
                 <div id="tab-stats" class="tab-content active">
-                    <p
-                        class="unselectable"
-                        data-i18n="descStats"
-                        style="
-                            font-size: 13px;
-                            color: var(--text-muted);
-                            margin: 0 0 20px 0;
-                        "
-                    >
-                        See how much time Winget Portable has saved you since
-                        first launch.
-                    </p>
-                    <div class="stats-grid" style="margin-bottom: auto">
+                    <p class="tab-description" data-i18n="descStats"></p>
+                    <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-value" id="statTotalUpdates">
-                                0
-                            </div>
-                            <div
-                                class="stat-label unselectable"
-                                data-i18n="statTotalPackages"
-                            >
-                                Total Packages
-                            </div>
+                            <div class="stat-value" id="statTotalUpdates">0</div>
+                            <div class="stat-label" data-i18n="statTotalPackages"></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-value" id="statUniqueApps">0</div>
-                            <div
-                                class="stat-label unselectable"
-                                data-i18n="statUniqueApps"
-                            >
-                                Unique Apps
-                            </div>
+                            <div class="stat-label" data-i18n="statUniqueApps"></div>
                         </div>
                         <div class="stat-card">
-                            <div
-                                class="stat-value"
-                                id="statMostUpdated"
-                                style="
-                                    overflow: hidden;
-                                    text-overflow: ellipsis;
-                                    white-space: nowrap;
-                                "
-                            >
-                                -
-                            </div>
-                            <div
-                                class="stat-label unselectable"
-                                data-i18n="statMostUpdated"
-                            >
-                                Most Updated
-                            </div>
+                            <div class="stat-value" id="statMostUpdated">0</div>
+                            <div class="stat-label" data-i18n="statMostUpdated"></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-value" id="statDays">0</div>
-                            <div
-                                class="stat-label unselectable"
-                                data-i18n="statDaysActive"
-                            >
-                                Days Active
-                            </div>
+                            <div class="stat-label" data-i18n="statDaysActive"></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-value" id="statScans">0</div>
-                            <div
-                                class="stat-label unselectable"
-                                data-i18n="statTotalScans"
-                            >
-                                Total Scans
-                            </div>
+                            <div class="stat-label" data-i18n="statTotalScans"></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-value" id="statRuns">0</div>
-                            <div
-                                class="stat-label unselectable"
-                                data-i18n="statAppRuns"
-                            >
-                                App Runs
-                            </div>
+                            <div class="stat-label" data-i18n="statAppRuns"></div>
                         </div>
                     </div>
                 </div>
-
                 <div id="tab-blacklist" class="tab-content">
-                    <p
-                        class="unselectable"
-                        data-i18n="descIgnored"
-                        style="
-                            font-size: 13px;
-                            color: var(--text-muted);
-                            margin: 0 0 15px 0;
-                        "
-                    >
-                        These apps are hidden and will not be scanned for
-                        updates.
-                    </p>
-                    <div
-                        class="table-wrapper"
-                        style="flex: 1; min-height: 0; margin-bottom: auto"
-                    >
-                        <table
-                            style="
-                                width: 100%;
-                                table-layout: fixed;
-                                min-width: auto;
-                            "
-                        >
+                    <p class="tab-description" data-i18n="descIgnored"></p>
+                    <div class="table-wrapper">
+                        <table class="list-table">
                             <tbody id="blacklistBody"></tbody>
                         </table>
                     </div>
                 </div>
-
                 <div id="tab-pinned" class="tab-content">
-                    <p
-                        class="unselectable"
-                        data-i18n="descPinned"
-                        style="
-                            font-size: 13px;
-                            color: var(--text-muted);
-                            margin: 0 0 15px 0;
-                        "
-                    >
-                        These apps are pinned to a specific version.
-                    </p>
-                    <div
-                        class="table-wrapper"
-                        style="flex: 1; min-height: 0; margin-bottom: auto"
-                    >
-                        <table style="width: 100%; table-layout: fixed">
+                    <p class="tab-description" data-i18n="descPinned"></p>
+                    <div class="table-wrapper">
+                        <table class="list-table">
                             <tbody id="pinnedBody"></tbody>
                         </table>
                     </div>
                 </div>
 
-                <button
-                    id="closeDashboardBtn"
-                    data-i18n="closeBtn"
-                    class="close-btn"
-                >
-                    Close
-                </button>
+                <button class="close-btn" data-close data-i18n="closeBtn"></button>
             </div>
         </div>
 
-        <div id="toast" class="toast">App added to blacklist</div>
+        <div id="confirmOverlay" class="overlay hidden">
+            <div class="settings-panel confirm-panel">
+                <h2 id="confirmTitle"></h2>
+                <p id="confirmMessage"></p>
+                <div class="confirm-actions">
+                    <button id="confirmCancelBtn" class="secondary-btn" data-i18n="cancelBtn"></button>
+                    <button id="confirmAcceptBtn"></button>
+                </div>
+            </div>
+        </div>
 
-        <script src="./i18n.js"></script>
-        <script src="./utils.js"></script>
-        <script src="./main.js"></script>
+        <div id="contextMenu" class="context-menu hidden">
+            <button id="togglePinBtn">
+                <svg class="icon"><use href="#icon-pin" /></svg>
+                <span id="togglePinLabel"></span>
+                <span class="info-icon" data-i18n-title="tipPin"><svg class="icon"><use href="#icon-info" /></svg></span>
+            </button>
+            <button id="reinstallBtn">
+                <svg class="icon"><use href="#icon-refresh" /></svg>
+                <span data-i18n="reinstallBtn"></span>
+                <span class="info-icon" data-i18n-title="tipReinstall"><svg class="icon"><use href="#icon-info" /></svg></span>
+            </button>
+            <button id="ignoreBtn">
+                <svg class="icon"><use href="#icon-ban" /></svg>
+                <span data-i18n="ignoreApp"></span>
+                <span class="info-icon" data-i18n-title="tipIgnore"><svg class="icon"><use href="#icon-info" /></svg></span>
+            </button>
+        </div>
+
+        <div id="toast" class="toast"></div>
     </body>
 </html>

@@ -2,6 +2,8 @@
   "name": "winget-portable",
   "private": true,
   "version": "1.5.4",
+  "description": "Portable GUI for finding and installing software updates with the Windows Package Manager (winget)",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "tauri": "tauri",
