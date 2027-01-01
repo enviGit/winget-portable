@@ -5,6 +5,7 @@ const pkgPath = path.join(__dirname, "package.json");
 const lockPath = path.join(__dirname, "package-lock.json");
 const tauriConfPath = path.join(__dirname, "src-tauri", "tauri.conf.json");
 const cargoPath = path.join(__dirname, "src-tauri", "Cargo.toml");
+const cargoLockPath = path.join(__dirname, "src-tauri", "Cargo.lock");
 
 const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
 const version = pkg.version;
@@ -30,5 +31,13 @@ let cargo = fs.readFileSync(cargoPath, "utf8");
 cargo = cargo.replace(/^version = ".*?"/m, `version = "${version}"`);
 fs.writeFileSync(cargoPath, cargo);
 console.log("* Updated Cargo.toml");
+
+let cargoLock = fs.readFileSync(cargoLockPath, "utf8");
+cargoLock = cargoLock.replace(
+  /(name = "winget-portable"\r?\nversion = ").*?"/,
+  `$1${version}"`,
+);
+fs.writeFileSync(cargoLockPath, cargoLock);
+console.log("* Updated Cargo.lock");
 
 console.log("Done!");

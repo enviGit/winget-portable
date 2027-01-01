@@ -1,0 +1,64 @@
+name: CI
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Install an outdated package
+        run: winget install --id jqlang.jq --exact --version 1.7.1 --source winget --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+
+      - name: Integration tests with real winget and a real release
+        run: cargo test --locked -- --ignored --nocapture --test-threads=1
+
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build portable executable
+        run: npx tauri build --no-bundle
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: winget-portable
+          path: src-tauri/target/release/winget-portable.exe
+          if-no-files-found: error
