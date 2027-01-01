@@ -56,7 +56,12 @@ Run the tests:
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-To release, change the version in `package.json`, run `npm run sync` and push a `v*` tag.
+To release, change the version in `package.json`, run `npm run sync`, update `RELEASE_NOTES.md` and push:
+
+- to `beta` for a pre-release, with a version such as `1.6.0-beta.1`,
+- to `main` for a regular release, with a version such as `1.6.0`.
+
+GitHub Actions creates the tag and the release. Nothing is published while the version already has a tag.
 
 ## License
 

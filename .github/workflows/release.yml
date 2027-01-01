@@ -1,10 +1,42 @@
 name: Release
 on:
   push:
+    branches:
+      - main
+      - beta
     tags:
       - "v*"
+concurrency:
+  group: release-${{ github.ref }}
+permissions:
+  contents: read
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      publish: ${{ steps.resolve.outputs.publish }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Publish only versions that have no tag yet
+        id: resolve
+        run: |
+          tag="v$(jq -r .version package.json)"
+          publish=true
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+          elif [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            publish=false
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "$tag publish=$publish"
+
   build_release:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
     runs-on: windows-latest
     permissions:
       contents: write
@@ -21,18 +53,22 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Run tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
 
       - name: Build portable executable
         run: npx tauri build --no-bundle
 
-      - name: Publish Release
+      - name: Publish release
         uses: softprops/action-gh-release@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "Winget ${{ needs.version.outputs.tag }}"
+          body_path: RELEASE_NOTES.md
           files: src-tauri/target/release/winget-portable.exe
-          name: "Winget ${{ github.ref_name }}"
-          body: "Automatic portable version."
+          fail_on_unmatched_files: true
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ github.ref_name == 'beta' || contains(needs.version.outputs.tag, '-') }}
