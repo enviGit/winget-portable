@@ -121,7 +121,6 @@ async function toggleMaximized() {
     });
     await delay(RESIZE_DURATION);
   }
-  scrollToEnd();
 }
 
 function setUpConsole() {
@@ -133,6 +132,7 @@ function setUpConsole() {
     resizing = false;
   };
 
+  new ResizeObserver(scrollToEnd).observe(output);
   byId("macClose").addEventListener("click", () => log.reset("ready"));
   byId("macMax").addEventListener("click", whenIdle(toggleMaximized));
   byId("macMin").addEventListener(
@@ -145,7 +145,6 @@ function setUpConsole() {
         consoleContainer.classList.toggle("minimized");
       }
       await delay(RESIZE_DURATION);
-      scrollToEnd();
     }),
   );
 }

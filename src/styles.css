@@ -844,7 +844,6 @@ tbody tr:hover {
 .console-wrapper.minimized pre {
     padding-bottom: 0;
     overflow: hidden;
-    scroll-behavior: auto;
 }
 
 .console-spacer {
@@ -918,7 +917,6 @@ pre {
     flex-grow: 1;
     overflow-x: auto;
     overflow-y: auto;
-    scroll-behavior: smooth;
     font-family:
         ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas,
         monospace;

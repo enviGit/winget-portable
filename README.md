@@ -2,7 +2,10 @@
 
 A portable Windows app that finds updates for your installed software and installs them with [winget](https://learn.microsoft.com/windows/package-manager/winget/), the package manager built into Windows. It is a single `.exe` built with Tauri, Rust and plain JavaScript.
 
-![Winget Portable showing a list of available updates](docs/screenshot.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshot-light.webp">
+  <img src="docs/screenshot-dark.webp" alt="Winget Portable updating a list of apps and showing winget's live output">
+</picture>
 
 ## Features
 
