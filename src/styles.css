@@ -665,7 +665,7 @@ td {
 }
 
 .version-col {
-    width: 15%;
+    width: 17%;
     white-space: nowrap;
 }
 
@@ -679,7 +679,7 @@ td.version-old {
 }
 
 .status-col {
-    width: 150px;
+    width: 140px;
 }
 
 .app-name {
