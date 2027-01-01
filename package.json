@@ -1,7 +1,7 @@
 {
   "name": "winget-portable",
   "private": true,
-  "version": "1.5.4",
+  "version": "1.6.0-beta.1",
   "description": "Portable GUI for finding and installing software updates with the Windows Package Manager (winget)",
   "license": "MIT",
   "type": "module",

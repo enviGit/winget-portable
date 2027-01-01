@@ -35,4 +35,4 @@ jobs:
           name: "Winget ${{ github.ref_name }}"
           body: "Automatic portable version."
           draft: false
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
